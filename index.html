@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="card">
+    <h2>Weather App</h2>
+
+    <!-- Search Box -->
+    <div class="search-box">
+      <input type="text" id="searchBox" placeholder="Enter your city name" spellcheck="false" />
+      <button id="searchBtn">
+        <img src="https://static.thenounproject.com/png/2946467-200.png" class="search" alt="search icon" />
+      </button>
+    </div>
+
+    <!-- Error Box -->
+    <div id="errorBox" class="hidden">
+      <p></p>
+    </div>
+
+    <!-- Weather Section -->
+    <div id="weatherSection" class="hidden">
+      <img id="weatherIcon" src="" class="weather-icon" alt="Weather icon" />
+      <h1 class="temp">--°C</h1>
+      <h2 class="city">--</h2>
+
+      <div class="details">
+        <!-- Humidity -->
+        <div class="col">
+          <img src="https://cdn-icons-png.flaticon.com/128/16338/16338649.png" alt="humidity icon" />
+          <div>
+            <p class="humidity">--%</p>
+            <p>Humidity</p>
+          </div>
+        </div>
+
+        <!-- Wind -->
+        <div class="col">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxeDIsv5VXCBnNYoYdr12ED0JiXgpxzayiYw&s" alt="wind icon" />
+          <div>
+            <p class="wind">-- km/h</p>
+            <p>Wind Speed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = "fcfa02766299248664178d1b6f5f35de";
+    const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+    const searchBox = document.getElementById("searchBox");
+    const searchBtn = document.getElementById("searchBtn");
+    const weatherSection = document.getElementById("weatherSection");
+    const errorBox = document.getElementById("errorBox");
+    const weatherIcon = document.getElementById("weatherIcon");
+
+    async function checkWeather(city) {
+      if (!city) return;
+
+      try {
+        const res = await fetch(`${apiUrl}${encodeURIComponent(city)}&appid=${apiKey}`);
+        
+        if (res.status === 404) {
+          weatherSection.classList.add("hidden");
+          errorBox.classList.remove("hidden");
+          errorBox.querySelector("p").textContent = "City not found. Please try again.";
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(`Request failed: ${res.status}`);
+        }
+
+        const data = await res.json();
+
+        document.querySelector(".city").textContent = data.name;
+        document.querySelector(".temp").textContent = Math.round(data.main.temp) + "°C";
+        document.querySelector(".humidity").textContent = data.main.humidity + "%";
+        document.querySelector(".wind").textContent = Math.round(data.wind.speed) + " km/h";
+
+        const iconCode = data.weather?.[0]?.icon || "01d";
+        weatherIcon.src = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+        weatherIcon.alt = data.weather?.[0]?.description || "Weather icon";
+
+        errorBox.classList.add("hidden");
+        weatherSection.classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        weatherSection.classList.add("hidden");
+        errorBox.classList.remove("hidden");
+        errorBox.querySelector("p").textContent = "Something went wrong. Please try again later.";
+      }
+    }
+
+    // Search Handlers
+    searchBtn.addEventListener("click", () => checkWeather(searchBox.value.trim()));
+    searchBox.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        checkWeather(searchBox.value.trim());
+      }
+    });
+  </script>
+</body>
+</html>
